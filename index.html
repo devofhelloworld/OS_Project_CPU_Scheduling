@@ -1,194 +1,813 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CPU Scheduling Simulator</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        @keyframes gradient {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-20px); }
-        }
-        @keyframes slideUp {
-            from { transform: translateY(30px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        @keyframes scaleIn {
-            from { transform: scale(0.9); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
-        @keyframes shimmer {
-            0% { background-position: -1000px 0; }
-            100% { background-position: 1000px 0; }
-        }
-        
-        body {
-            
-            background-size: 400% 400%;
-            animation: gradient 15s ease infinite;
-            min-height: 100vh;
-        }
-        
-        .hero-text {
-            animation: slideUp 0.8s ease-out;
-        }
-        
-        .float-animation {
-            animation: float 3s ease-in-out infinite;
-        }
-        
-        .card-enter {
-            animation: scaleIn 0.5s ease-out forwards;
-        }
-        
-        .gantt-bar {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .gantt-bar::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-            animation: shimmer 2s infinite;
-        }
-        
-        .gantt-bar:hover {
-            transform: translateY(-4px) scale(1.02);
-            filter: brightness(1.15);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-        }
-        
-        .glass-effect {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-        }
-        
-        .glow-on-hover:hover {
-            box-shadow: 0 0 30px rgba(102, 126, 234, 0.6);
-        }
-        
-        .metric-card {
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .metric-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
-            transform: translateX(-100%);
-            transition: transform 0.6s;
-        }
-        
-        .metric-card:hover::before {
-            transform: translateX(100%);
-        }
-        
-        .process-input-card {
-            transition: all 0.3s ease;
-        }
-        
-        .process-input-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-        }
-        
-        .btn-modern {
-            position: relative;
-            overflow: hidden;
-            transition: all 0.3s ease;
-        }
-        
-        .btn-modern::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.3);
-            transform: translate(-50%, -50%);
-            transition: width 0.6s, height 0.6s;
-        }
-        
-        .btn-modern:hover::before {
-            width: 300px;
-            height: 300px;
-        }
-        
-        .timeline-line {
-            height: 2px;
-            background: linear-gradient(90deg, #667eea, #764ba2);
-        }
-        
-        @keyframes pulse-glow {
-            0%, 100% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.4); }
-            50% { box-shadow: 0 0 40px rgba(118, 75, 162, 0.6); }
-        }
-        
-        .pulse-glow {
-            animation: pulse-glow 2s ease-in-out infinite;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPU Scheduling Simulator</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css" id="hljs-theme-dark">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-light.min.css" id="hljs-theme-light" disabled>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+<style>
+    * {
+        color-scheme: dark light;
+    }
 
-        .gantt-container {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
+    :root {
+        --bg-primary: #0a0e27;
+        --bg-secondary: #0f1424;
+        --bg-tertiary: #1a0f2e;
+        --text-primary: #e5e7eb;
+        --text-secondary: #9ca3af;
+        --card-bg: rgba(15, 20, 36, 0.95);
+        --card-border: rgba(102, 126, 234, 0.2);
+        --grid-color: rgba(102, 126, 234, 0.15);
+        --input-bg: #1a1f3a;
+        --input-border: #3f46e6;
+        --table-hover: rgba(30, 30, 50, 1);
+        --input-text: #e5e7eb;
+        --code-bg: #0f0f1e;
+        --code-text: #d4d4d4;
+    }
 
-        .gantt-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+    [data-theme="light"] {
+        --bg-primary: #f0f4ff;
+        --bg-secondary: #e0e7ff;
+        --bg-tertiary: #ddd6fe;
+        --text-primary: #1f2937;
+        --text-secondary: #6b7280;
+        --card-bg: rgba(255, 255, 255, 0.95);
+        --card-border: rgba(226, 232, 240, 0.8);
+        --grid-color: rgba(102, 126, 234, 0.05);
+        --input-bg: #ffffff;
+        --input-border: #d1d5db;
+        --table-hover: rgba(249, 250, 251, 1);
+        --input-text: #1f2937;
+        --code-bg: #ffffff;
+        --code-text: #333333;
+    }
 
-        .gantt-timeline {
-            flex: 1;
-            display: flex;
-            position: relative;
-            min-height: 60px;
+    @keyframes gradient {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+    }
+    @keyframes slideUp {
+        from { transform: translateY(30px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    @keyframes scaleIn {
+        from { transform: scale(0.9); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shimmer {
+        0% { background-position: -1000px 0; }
+        100% { background-position: 1000px 0; }
+    }
+    @keyframes pulse-glow {
+        0%, 100% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.4); }
+        50% { box-shadow: 0 0 40px rgba(118, 75, 162, 0.6); }
+    }
+    @keyframes toastSlideIn {
+        from {
+            transform: translateX(400px);
+            opacity: 0;
         }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    @keyframes toastSlideOut {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateX(400px);
+            opacity: 0;
+        }
+    }
+    @keyframes toastPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+    
+    html, body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        transition: background 0.3s ease;
+    }
+    
+    /* Dark Theme - Default */
+    body {
+        background-image: 
+            radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.25) 0%, transparent 50%),
+            radial-gradient(circle at 80% 80%, rgba(118, 75, 162, 0.25) 0%, transparent 50%),
+            radial-gradient(circle at 40% 20%, rgba(240, 147, 251, 0.15) 0%, transparent 50%),
+            url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M 50 0 L 0 0 0 50" fill="none" stroke="%23667eea" stroke-width="0.5" opacity="0.15"/></pattern></defs><rect width="100" height="100" fill="%230a0e27"/><rect width="100" height="100" fill="url(%23grid)"/></svg>'),
+            linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, var(--bg-tertiary) 100%);
+        background-size: 100% 100%, 100% 100%, 100% 100%, 50px 50px, 100% 100%;
+        background-attachment: fixed;
+        background-position: 0 0, 0 0, 0 0, 0 0, 0 0;
+        animation: gradient 15s ease infinite;
+        min-height: 100vh;
+        position: relative;
+        overflow-x: hidden;
+        color: var(--text-primary);
+    }
 
-        .time-axis {
-            position: relative;
-            height: 30px;
-            border-top: 2px solid #e5e7eb;
-        }
+    /* Light Theme Background */
+    [data-theme="light"] body {
+        background-image: 
+            radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 80% 80%, rgba(118, 75, 162, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 40% 20%, rgba(240, 147, 251, 0.05) 0%, transparent 50%),
+            url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid-light" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M 50 0 L 0 0 0 50" fill="none" stroke="%23667eea" stroke-width="0.5" opacity="0.05"/></pattern></defs><rect width="100" height="100" fill="%23f0f4ff"/><rect width="100" height="100" fill="url(%23grid-light)"/></svg>'),
+            linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, var(--bg-tertiary) 100%);
+    }
 
-        .time-marker {
-            position: absolute;
-            top: -20px;
-            transform: translateX(-50%);
-            font-size: 12px;
-            color: #6b7280;
-            font-weight: 600;
-        }
-    </style>
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: 
+            radial-gradient(circle at 10% 20%, rgba(79, 172, 254, 0.12) 0%, transparent 50%),
+            radial-gradient(circle at 90% 80%, rgba(240, 147, 251, 0.12) 0%, transparent 50%);
+        pointer-events: none;
+        z-index: 0;
+        animation: fadeIn 1s ease-in;
+        transition: opacity 0.3s ease;
+    }
+
+    [data-theme="light"] body::before {
+        opacity: 0.5;
+    }
+
+    body::after {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: 
+            linear-gradient(90deg, var(--grid-color) 1px, transparent 1px),
+            linear-gradient(var(--grid-color) 1px, transparent 1px);
+        background-size: 50px 50px;
+        pointer-events: none;
+        z-index: 1;
+        animation: fadeIn 1.5s ease-in;
+        transition: background-image 0.3s ease;
+    }
+
+    main {
+        position: relative;
+        z-index: 10;
+    }
+    
+    .hero-text {
+        animation: slideUp 0.8s ease-out;
+    }
+    
+    .float-animation {
+        animation: float 3s ease-in-out infinite;
+    }
+    
+    .card-enter {
+        animation: scaleIn 0.5s ease-out forwards;
+    }
+    
+    .gantt-bar {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .gantt-bar::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        animation: shimmer 2s infinite;
+    }
+    
+    .gantt-bar:hover {
+        transform: translateY(-4px) scale(1.02);
+        filter: brightness(1.15);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    
+    .glass-effect {
+        background: var(--card-bg);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--card-border);
+        transition: all 0.3s ease;
+        color: var(--text-primary);
+    }
+    
+    .glow-on-hover:hover {
+        box-shadow: 0 0 30px rgba(102, 126, 234, 0.6);
+    }
+    
+    .metric-card {
+        position: relative;
+        overflow: hidden;
+        background: rgba(30, 30, 50, 0.8) !important;
+        border-color: rgba(102, 126, 234, 0.3) !important;
+    }
+
+    [data-theme="light"] .metric-card {
+        background: rgba(240, 244, 255, 0.9) !important;
+        border-color: rgba(102, 126, 234, 0.2) !important;
+    }
+    
+    .metric-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(45deg, transparent, rgba(255,255,255,0.05), transparent);
+        transform: translateX(-100%);
+        transition: transform 0.6s;
+    }
+    
+    .metric-card:hover::before {
+        transform: translateX(100%);
+    }
+    
+    .process-input-card {
+        transition: all 0.3s ease;
+        background: rgba(30, 30, 50, 0.8) !important;
+        border-color: rgba(102, 126, 234, 0.3) !important;
+    }
+
+    [data-theme="light"] .process-input-card {
+        background: rgba(240, 244, 255, 0.9) !important;
+        border-color: rgba(102, 126, 234, 0.2) !important;
+    }
+    
+    .process-input-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    
+    .btn-modern {
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-modern::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.3);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+    
+    .btn-modern:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+    
+    .timeline-line {
+        height: 2px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+    }
+    
+    .pulse-glow {
+        animation: pulse-glow 2s ease-in-out infinite;
+    }
+
+    .gantt-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .gantt-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .gantt-timeline {
+        flex: 1;
+        display: flex;
+        position: relative;
+        min-height: 60px;
+    }
+
+    .time-axis {
+        position: relative;
+        height: 30px;
+        border-top: 2px solid rgba(102, 126, 234, 0.5);
+    }
+
+    .time-marker {
+        position: absolute;
+        top: -20px;
+        transform: translateX(-50%);
+        font-size: 12px;
+        color: var(--text-secondary);
+        font-weight: 600;
+    }
+
+    /* Circuit Pattern Background SVG */
+    .circuit-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.08;
+        z-index: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+    }
+
+    [data-theme="light"] .circuit-bg {
+        opacity: 0.02;
+    }
+
+    /* Theme Toggle Button */
+    .theme-toggle {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+        background: var(--card-bg);
+        border: 2px solid var(--card-border);
+        border-radius: 50px;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        transition: all 0.3s ease;
+        color: var(--text-primary);
+    }
+
+    .theme-toggle:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        border-color: rgba(102, 126, 234, 0.5);
+    }
+
+    .theme-toggle-icon {
+        width: 24px;
+        height: 24px;
+        transition: transform 0.3s ease;
+        fill: var(--text-primary);
+    }
+
+    .theme-toggle:hover .theme-toggle-icon {
+        transform: rotate(20deg);
+    }
+
+    .theme-label {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 14px;
+        transition: color 0.3s ease;
+    }
+
+    /* Input styles for theme */
+    input[type="number"],
+    select {
+        background-color: var(--input-bg);
+        color: var(--input-text);
+        border-color: var(--input-border);
+        transition: all 0.3s ease;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+        border-color: #667eea;
+        background-color: rgba(26, 31, 58, 0.9);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    [data-theme="light"] input[type="number"]:focus,
+    [data-theme="light"] select:focus {
+        background-color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+    }
+
+    .table-row-hover:hover {
+        background-color: var(--table-hover);
+    }
+
+    /* Code Section Styles */
+    .code-section {
+        position: relative;
+        border-radius: 1.5rem;
+        overflow: hidden;
+    }
+
+    .code-container {
+        background: var(--code-bg);
+        border-radius: 1.5rem;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(102, 126, 234, 0.2);
+    }
+
+    [data-theme="light"] .code-container {
+        background: #ffffff;
+        border: 1px solid rgba(102, 126, 234, 0.3);
+    }
+
+    .code-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 16px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .code-language {
+        font-weight: 600;
+        color: white;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .copy-btn {
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        position: relative;
+    }
+
+    .copy-btn:hover {
+        background: rgba(255, 255, 255, 0.25);
+        border-color: rgba(255, 255, 255, 0.5);
+        transform: translateY(-2px);
+    }
+
+    .copy-btn.copied {
+        animation: toastPulse 0.5s ease-out;
+        background: rgba(16, 185, 129, 0.9);
+        border-color: rgba(16, 185, 129, 1);
+    }
+
+    .code-content {
+        padding: 24px;
+        overflow-x: auto;
+        max-height: 600px;
+        overflow-y: auto;
+        background: var(--code-bg);
+        color: var(--code-text);
+    }
+
+    [data-theme="light"] .code-content {
+        background: #ffffff;
+        color: #333333;
+    }
+
+    .code-content code {
+        font-family: 'Courier New', monospace;
+        font-size: 13px;
+        line-height: 1.6;
+        color: inherit;
+    }
+
+    /* Scrollbar styling */
+    .code-content::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .code-content::-webkit-scrollbar-track {
+        background: rgba(102, 126, 234, 0.1);
+        border-radius: 10px;
+    }
+
+    [data-theme="light"] .code-content::-webkit-scrollbar-track {
+        background: rgba(102, 126, 234, 0.05);
+    }
+
+    .code-content::-webkit-scrollbar-thumb {
+        background: rgba(102, 126, 234, 0.3);
+        border-radius: 10px;
+    }
+
+    [data-theme="light"] .code-content::-webkit-scrollbar-thumb {
+        background: rgba(102, 126, 234, 0.4);
+    }
+
+    .code-content::-webkit-scrollbar-thumb:hover {
+        background: rgba(102, 126, 234, 0.5);
+    }
+
+    /* Syntax highlighting - Dark mode */
+    .hljs {
+        background: transparent !important;
+        color: inherit !important;
+    }
+
+    .hljs-string { color: #ce9178; }
+    .hljs-number { color: #b5cea8; }
+    .hljs-literal { color: #569cd6; }
+    .hljs-attr { color: #9cdcfe; }
+    .hljs-title { color: #dcdcaa; }
+    .hljs-params { color: #d7ba7d; }
+    .hljs-built_in { color: #4ec9b0; }
+    .hljs-keyword { color: #569cd6; }
+    .hljs-type { color: #4ec9b0; }
+    .hljs-comment { color: #6a9955; }
+
+    /* Syntax highlighting - Light mode */
+    [data-theme="light"] .hljs-string { color: #a31515; }
+    [data-theme="light"] .hljs-number { color: #098658; }
+    [data-theme="light"] .hljs-literal { color: #0000ff; }
+    [data-theme="light"] .hljs-attr { color: #0000ff; }
+    [data-theme="light"] .hljs-title { color: #795e26; }
+    [data-theme="light"] .hljs-params { color: #0000ff; }
+    [data-theme="light"] .hljs-built_in { color: #098658; }
+    [data-theme="light"] .hljs-keyword { color: #0000ff; }
+    [data-theme="light"] .hljs-type { color: #098658; }
+    [data-theme="light"] .hljs-comment { color: #008000; }
+
+    /* Code tabs */
+    .code-tabs {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 16px;
+        border-bottom: 2px solid rgba(102, 126, 234, 0.2);
+        flex-wrap: wrap;
+        padding-left: 0;
+    }
+
+    .code-tab {
+        padding: 10px 16px;
+        background: transparent;
+        border: none;
+        color: var(--text-secondary);
+        font-weight: 600;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s ease;
+        font-size: 14px;
+    }
+
+    .code-tab.active {
+        color: #667eea;
+        border-bottom-color: #667eea;
+    }
+
+    .code-tab:hover:not(.active) {
+        color: var(--text-primary);
+    }
+
+    .code-view {
+        display: none;
+    }
+
+    .code-view.active {
+        display: block;
+    }
+
+    .download-btn {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .download-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .info-banner {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(6, 150, 105, 0.15) 100%);
+        border-left: 4px solid #10b981;
+        padding: 12px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        color: var(--text-primary);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    [data-theme="light"] .info-banner {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(6, 150, 105, 0.08) 100%);
+        border-left-color: #059669;
+    }
+
+    .info-banner svg {
+        flex-shrink: 0;
+        width: 20px;
+        height: 20px;
+        color: #10b981;
+    }
+
+    /* Toast Notification Styles */
+    .toast-container {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        pointer-events: none;
+    }
+
+    .toast {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 14px 24px;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 600;
+        font-size: 14px;
+        animation: toastSlideIn 0.4s ease-out;
+        pointer-events: auto;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        min-width: 280px;
+    }
+
+    .toast.success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+
+    .toast.info {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
+
+    .toast.error {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    }
+
+    .toast.warning {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+
+    .toast.hide {
+        animation: toastSlideOut 0.4s ease-in forwards;
+    }
+
+    .toast-icon {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .toast-message {
+        flex: 1;
+    }
+
+    .toast-close {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0.8;
+        transition: opacity 0.2s;
+    }
+
+    .toast-close:hover {
+        opacity: 1;
+    }
+
+    /* Text colors for all text content */
+    h1, h2, h3, h4, h5, h6 {
+        color: var(--text-primary);
+    }
+
+    p, label, span, a {
+        color: var(--text-primary);
+    }
+
+    .text-gray-600 {
+        color: var(--text-secondary);
+    }
+
+    .text-gray-700 {
+        color: var(--text-primary);
+    }
+
+    [data-theme="light"] .text-gray-300 {
+        color: #d1d5db;
+    }
+
+    [data-theme="light"] .text-gray-400 {
+        color: #9ca3af;
+    }
+
+    thead {
+        background: rgba(102, 126, 234, 0.1) !important;
+        color: var(--text-primary);
+    }
+
+    [data-theme="light"] thead {
+        background: rgba(102, 126, 234, 0.05) !important;
+    }
+
+    tbody tr {
+        border-color: rgba(102, 126, 234, 0.2) !important;
+    }
+
+    tbody tr:hover {
+        background: rgba(102, 126, 234, 0.1) !important;
+    }
+
+    [data-theme="light"] tbody tr:hover {
+        background: rgba(102, 126, 234, 0.05) !important;
+    }
+</style>
 </head>
-<body class="p-6">
+<body>
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Theme Toggle Button -->
+<button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
+    <svg class="theme-toggle-icon" id="themeIcon" fill="currentColor" viewBox="0 0 20 20">
+        <!-- Moon Icon (Default - Dark Theme) -->
+        <path id="moonIcon" d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
+    </svg>
+    <span class="theme-label" id="themeLabel">Dark</span>
+</button>
+
+<!-- Circuit Pattern Background SVG -->
+<svg class="circuit-bg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+    <defs>
+        <pattern id="circuit" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse">
+            <rect x="10" y="10" width="180" height="180" fill="none" stroke="#667eea" stroke-width="2"/>
+            <circle cx="50" cy="50" r="5" fill="#667eea"/>
+            <circle cx="150" cy="50" r="5" fill="#667eea"/>
+            <circle cx="50" cy="150" r="5" fill="#667eea"/>
+            <circle cx="150" cy="150" r="5" fill="#667eea"/>
+            <line x1="50" y1="50" x2="150" y2="50" stroke="#667eea" stroke-width="1"/>
+            <line x1="150" y1="50" x2="150" y2="150" stroke="#667eea" stroke-width="1"/>
+            <line x1="150" y1="150" x2="50" y2="150" stroke="#667eea" stroke-width="1"/>
+            <line x1="50" y1="150" x2="50" y2="50" stroke="#667eea" stroke-width="1"/>
+        </pattern>
+    </defs>
+    <rect width="1000" height="1000" fill="url(#circuit)"/>
+</svg>
+
+<main class="p-6">
     <div class="max-w-7xl mx-auto">
         <!-- Hero Section -->
         <div class="glass-effect rounded-3xl shadow-2xl p-12 mb-8 text-center hero-text relative overflow-hidden">
@@ -199,13 +818,13 @@
             </div>
             
             <div class="relative z-10">
-                <h1 class="text-6xl font-extrabold mb-4 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 bg-clip-text text-transparent">
+                <h1 class="text-6xl font-extrabold mb-4 bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent">
                     CPU Scheduling Simulator
                 </h1>
-                <p class="text-xl text-gray-600 mb-2">Visualize & Analyze Operating System Algorithms</p>
-                <p class="text-sm text-gray-500">Interactive learning tool for process scheduling</p>
+                <p class="text-xl text-gray-300 mb-2">Visualize & Analyze Operating System Algorithms</p>
+                <p class="text-sm text-gray-400">Interactive learning tool for process scheduling with C code generation</p>
                 
-                <div class="flex justify-center gap-4 mt-6">
+                <div class="flex justify-center gap-4 mt-6 flex-wrap">
                     <div class="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-4 py-2 rounded-full text-sm font-semibold">
                         4 Algorithms
                     </div>
@@ -213,7 +832,7 @@
                         Real-time Visualization
                     </div>
                     <div class="bg-gradient-to-r from-green-500 to-teal-500 text-white px-4 py-2 rounded-full text-sm font-semibold">
-                        Starvation Prevention
+                        Auto C Code Generation
                     </div>
                 </div>
             </div>
@@ -221,20 +840,20 @@
 
         <!-- Algorithm Selection -->
         <div class="glass-effect rounded-3xl shadow-2xl p-8 mb-8 card-enter">
-            <h2 class="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-6 text-center">
+            <h2 class="text-3xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent mb-6 text-center">
                 Select Scheduling Algorithm
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <button onclick="selectAlgorithm('rr')" id="btn-rr" class="btn-modern bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-2xl transition transform hover:scale-105">
                     <div class="relative z-10">Round Robin</div>
                 </button>
-                <button onclick="selectAlgorithm('sjf')" id="btn-sjf" class="btn-modern bg-white text-gray-700 px-6 py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-2xl transition border-2 border-gray-200 hover:border-blue-300 transform hover:scale-105">
+                <button onclick="selectAlgorithm('sjf')" id="btn-sjf" class="btn-modern bg-gray-700 text-white px-6 py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-2xl transition border-2 border-gray-600 hover:border-blue-400 transform hover:scale-105">
                     <div class="relative z-10">SJF</div>
                 </button>
-                <button onclick="selectAlgorithm('priority')" id="btn-priority" class="btn-modern bg-white text-gray-700 px-6 py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-2xl transition border-2 border-gray-200 hover:border-blue-300 transform hover:scale-105">
+                <button onclick="selectAlgorithm('priority')" id="btn-priority" class="btn-modern bg-gray-700 text-white px-6 py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-2xl transition border-2 border-gray-600 hover:border-blue-400 transform hover:scale-105">
                     <div class="relative z-10">Priority</div>
                 </button>
-                <button onclick="selectAlgorithm('multilevel')" id="btn-multilevel" class="btn-modern bg-white text-gray-700 px-6 py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-2xl transition border-2 border-gray-200 hover:border-blue-300 transform hover:scale-105">
+                <button onclick="selectAlgorithm('multilevel')" id="btn-multilevel" class="btn-modern bg-gray-700 text-white px-6 py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-2xl transition border-2 border-gray-600 hover:border-blue-400 transform hover:scale-105">
                     <div class="relative z-10">Multilevel Queue</div>
                 </button>
             </div>
@@ -242,24 +861,24 @@
 
         <!-- Input Section -->
         <div class="glass-effect rounded-3xl shadow-2xl p-8 mb-8 card-enter">
-            <h2 class="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-6">
+            <h2 class="text-3xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent mb-6">
                 Configure Processes
             </h2>
             
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
                 <div id="timeQuantumInput">
-                    <label class="block text-gray-700 font-bold mb-2 text-sm uppercase tracking-wide">Time Quantum</label>
-                    <input type="number" id="timeQuantum" value="2" min="1" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-purple-500 focus:outline-none transition shadow-sm">
+                    <label class="block font-bold mb-2 text-sm uppercase tracking-wide">Time Quantum</label>
+                    <input type="number" id="timeQuantum" value="2" min="1" class="w-full px-4 py-3 border-2 rounded-xl focus:outline-none transition shadow-sm">
                 </div>
 
                 <div id="agingThresholdInput" class="hidden">
-                    <label class="block text-gray-700 font-bold mb-2 text-sm uppercase tracking-wide">Aging Threshold</label>
-                    <input type="number" id="agingThreshold" value="10" min="1" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-purple-500 focus:outline-none transition shadow-sm">
+                    <label class="block font-bold mb-2 text-sm uppercase tracking-wide">Aging Threshold</label>
+                    <input type="number" id="agingThreshold" value="10" min="1" class="w-full px-4 py-3 border-2 rounded-xl focus:outline-none transition shadow-sm">
                 </div>
 
                 <div>
-                    <label class="block text-gray-700 font-bold mb-2 text-sm uppercase tracking-wide">Number of Processes</label>
-                    <input type="number" id="numProcesses" value="4" min="1" max="10" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-purple-500 focus:outline-none transition shadow-sm" onchange="generateInputFields()">
+                    <label class="block font-bold mb-2 text-sm uppercase tracking-wide">Number of Processes</label>
+                    <input type="number" id="numProcesses" value="4" min="1" max="10" class="w-full px-4 py-3 border-2 rounded-xl focus:outline-none transition shadow-sm" onchange="generateInputFields()">
                 </div>
             </div>
 
@@ -278,9 +897,48 @@
 
         <!-- Results Section -->
         <div id="results" class="hidden">
+            <!-- Generated C Code Section -->
+            <div class="glass-effect rounded-3xl shadow-2xl p-8 mb-8 card-enter code-section">
+                <h2 class="text-3xl font-bold bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent mb-4">
+                    🤖 Generated C Code (For Your Simulation)
+                </h2>
+                
+                <div class="info-banner">
+                    <svg fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 5v8a2 2 0 01-2 2h-5l-5 4v-4H4a2 2 0 01-2-2V5a2 2 0 012-2h12a2 2 0 012 2zm-11-1a1 1 0 11-2 0 1 1 0 012 0zM8 9a1 1 0 000-2 1 1 0 000 2zm5-1a1 1 0 11-2 0 1 1 0 012 0z" clip-rule="evenodd"/>
+                    </svg>
+                    <span><strong>Auto-Generated:</strong> This C code is dynamically created based on your input processes and the selected algorithm.</span>
+                </div>
+
+                <div class="code-container">
+                    <div class="code-header">
+                        <span class="code-language" id="codeLanguageLabel">C - Custom Implementation</span>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="copy-btn" id="copyCodeBtn" onclick="copyCode()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M3 17.25V21h3.75L17.81 9.94m-6.75-6.75L21 3"/>
+                                </svg>
+                                <span id="copyBtnText">Copy Code</span>
+                            </button>
+                            <button class="download-btn" onclick="downloadCode()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="7 10 12 15 17 10"/>
+                                    <line x1="12" y1="15" x2="12" y2="3"/>
+                                </svg>
+                                Download
+                            </button>
+                        </div>
+                    </div>
+                    <div class="code-content">
+                        <pre><code class="language-c" id="generatedCode"></code></pre>
+                    </div>
+                </div>
+            </div>
+
             <!-- Gantt Chart -->
             <div class="glass-effect rounded-3xl shadow-2xl p-8 mb-8 card-enter">
-                <h2 class="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-6">
+                <h2 class="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent mb-6">
                     Execution Timeline
                 </h2>
                 <div id="ganttChart" class="overflow-x-auto"></div>
@@ -288,70 +946,70 @@
 
             <!-- Metrics -->
             <div class="glass-effect rounded-3xl shadow-2xl p-8 mb-8 card-enter">
-                <h2 class="text-3xl font-bold bg-gradient-to-r from-pink-600 to-orange-600 bg-clip-text text-transparent mb-6">
+                <h2 class="text-3xl font-bold bg-gradient-to-r from-pink-400 to-orange-400 bg-clip-text text-transparent mb-6">
                     Performance Metrics
                 </h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <div class="metric-card bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-2xl border-2 border-blue-200 shadow-lg">
+                    <div class="metric-card bg-gradient-to-br from-blue-900 to-blue-800 p-6 rounded-2xl border-2 border-blue-700 shadow-lg">
                         <div class="flex items-center justify-between mb-2">
-                            <p class="text-gray-700 text-sm font-bold uppercase tracking-wide">Avg Waiting Time</p>
-                            <svg class="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <p class="text-sm font-bold uppercase tracking-wide">Avg Waiting Time</p>
+                            <svg class="w-8 h-8 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
                         </div>
-                        <p id="avgWaitingTime" class="text-4xl font-extrabold text-blue-600">0</p>
-                        <p class="text-xs text-gray-600 mt-1">time units</p>
+                        <p id="avgWaitingTime" class="text-4xl font-extrabold text-blue-300">0</p>
+                        <p class="text-xs text-gray-400 mt-1">time units</p>
                     </div>
-                    <div class="metric-card bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-2xl border-2 border-green-200 shadow-lg">
+                    <div class="metric-card bg-gradient-to-br from-green-900 to-green-800 p-6 rounded-2xl border-2 border-green-700 shadow-lg">
                         <div class="flex items-center justify-between mb-2">
-                            <p class="text-gray-700 text-sm font-bold uppercase tracking-wide">Avg Turnaround</p>
-                            <svg class="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <p class="text-sm font-bold uppercase tracking-wide">Avg Turnaround</p>
+                            <svg class="w-8 h-8 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
                             </svg>
                         </div>
-                        <p id="avgTurnaroundTime" class="text-4xl font-extrabold text-green-600">0</p>
-                        <p class="text-xs text-gray-600 mt-1">time units</p>
+                        <p id="avgTurnaroundTime" class="text-4xl font-extrabold text-green-300">0</p>
+                        <p class="text-xs text-gray-400 mt-1">time units</p>
                     </div>
-                    <div class="metric-card bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-2xl border-2 border-purple-200 shadow-lg">
+                    <div class="metric-card bg-gradient-to-br from-purple-900 to-purple-800 p-6 rounded-2xl border-2 border-purple-700 shadow-lg">
                         <div class="flex items-center justify-between mb-2">
-                            <p class="text-gray-700 text-sm font-bold uppercase tracking-wide">CPU Utilization</p>
-                            <svg class="w-8 h-8 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <p class="text-sm font-bold uppercase tracking-wide">CPU Utilization</p>
+                            <svg class="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
                             </svg>
                         </div>
-                        <p id="cpuUtilization" class="text-4xl font-extrabold text-purple-600">0%</p>
-                        <p class="text-xs text-gray-600 mt-1">efficiency</p>
+                        <p id="cpuUtilization" class="text-4xl font-extrabold text-purple-300">0%</p>
+                        <p class="text-xs text-gray-400 mt-1">efficiency</p>
                     </div>
-                    <div class="metric-card bg-gradient-to-br from-orange-50 to-orange-100 p-6 rounded-2xl border-2 border-orange-200 shadow-lg">
+                    <div class="metric-card bg-gradient-to-br from-orange-900 to-orange-800 p-6 rounded-2xl border-2 border-orange-700 shadow-lg">
                         <div class="flex items-center justify-between mb-2">
-                            <p class="text-gray-700 text-sm font-bold uppercase tracking-wide">Total Time</p>
-                            <svg class="w-8 h-8 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <p class="text-sm font-bold uppercase tracking-wide">Total Time</p>
+                            <svg class="w-8 h-8 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
                         </div>
-                        <p id="totalTime" class="text-4xl font-extrabold text-orange-600">0</p>
-                        <p class="text-xs text-gray-600 mt-1">time units</p>
+                        <p id="totalTime" class="text-4xl font-extrabold text-orange-300">0</p>
+                        <p class="text-xs text-gray-400 mt-1">time units</p>
                     </div>
                 </div>
             </div>
 
             <!-- Process Table -->
             <div class="glass-effect rounded-3xl shadow-2xl p-8 mb-8 card-enter">
-                <h2 class="text-3xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-6">
+                <h2 class="text-3xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent mb-6">
                     Process Analysis
                 </h2>
                 <div class="overflow-x-auto">
                     <table class="w-full">
-                        <thead class="bg-gradient-to-r from-gray-100 to-gray-200">
+                        <thead class="bg-gradient-to-r from-gray-800 to-gray-700">
                             <tr>
-                                <th class="px-6 py-4 text-left text-gray-700 font-bold uppercase tracking-wide text-sm">Process</th>
-                                <th class="px-6 py-4 text-left text-gray-700 font-bold uppercase tracking-wide text-sm">Arrival</th>
-                                <th class="px-6 py-4 text-left text-gray-700 font-bold uppercase tracking-wide text-sm">Burst</th>
-                                <th id="priorityHeader" class="px-6 py-4 text-left text-gray-700 font-bold uppercase tracking-wide text-sm hidden">Priority</th>
-                                <th id="queueHeader" class="px-6 py-4 text-left text-gray-700 font-bold uppercase tracking-wide text-sm hidden">Queue</th>
-                                <th class="px-6 py-4 text-left text-gray-700 font-bold uppercase tracking-wide text-sm">Completion</th>
-                                <th class="px-6 py-4 text-left text-gray-700 font-bold uppercase tracking-wide text-sm">Waiting</th>
-                                <th class="px-6 py-4 text-left text-gray-700 font-bold uppercase tracking-wide text-sm">Turnaround</th>
+                                <th class="px-6 py-4 text-left font-bold uppercase tracking-wide text-sm">Process</th>
+                                <th class="px-6 py-4 text-left font-bold uppercase tracking-wide text-sm">Arrival</th>
+                                <th class="px-6 py-4 text-left font-bold uppercase tracking-wide text-sm">Burst</th>
+                                <th id="priorityHeader" class="px-6 py-4 text-left font-bold uppercase tracking-wide text-sm hidden">Priority</th>
+                                <th id="queueHeader" class="px-6 py-4 text-left font-bold uppercase tracking-wide text-sm hidden">Queue</th>
+                                <th class="px-6 py-4 text-left font-bold uppercase tracking-wide text-sm">Completion</th>
+                                <th class="px-6 py-4 text-left font-bold uppercase tracking-wide text-sm">Waiting</th>
+                                <th class="px-6 py-4 text-left font-bold uppercase tracking-wide text-sm">Turnaround</th>
                             </tr>
                         </thead>
                         <tbody id="processTable"></tbody>
@@ -363,147 +1021,729 @@
             <div id="starvationAlert" class="hidden glass-effect border-l-4 border-yellow-500 rounded-2xl shadow-2xl p-8 card-enter">
                 <div class="flex items-start">
                     <div class="flex-shrink-0">
-                        <svg class="h-10 w-10 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
+                        <svg class="h-10 w-10 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
                         </svg>
                     </div>
                     <div class="ml-4">
-                        <h3 class="text-2xl font-bold text-yellow-800 mb-2">Starvation Prevention Active</h3>
-                        <p class="text-yellow-700 mb-3">Aging mechanism applied to prevent process starvation</p>
-                        <div id="starvationDetails" class="bg-yellow-50 p-4 rounded-lg"></div>
+                        <h3 class="text-2xl font-bold text-yellow-300 mb-2">Starvation Prevention Active</h3>
+                        <p class="text-yellow-200 mb-3">Aging mechanism applied to prevent process starvation</p>
+                        <div id="starvationDetails" class="bg-yellow-900 bg-opacity-30 p-4 rounded-lg"></div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+</main>
 
-    <script>
-        let currentAlgorithm = 'rr';
-        const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
+<script>
+    let currentAlgorithm = 'rr';
+    let lastSimulationResult = null;
+    let lastSimulationProcesses = null;
+    const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
 
-        function selectAlgorithm(algo) {
-            currentAlgorithm = algo;
-            ['rr', 'sjf', 'priority', 'multilevel'].forEach(a => {
-                const btn = document.getElementById(`btn-${a}`);
-                if (a === algo) {
-                    btn.className = 'btn-modern bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-2xl transition transform hover:scale-105';
+    // Toast Notification System
+    function showToast(message, type = 'success', duration = 3000) {
+        const toastContainer = document.getElementById('toastContainer');
+        
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        
+        let iconSVG = '';
+        
+        if (type === 'success') {
+            iconSVG = '<svg class="toast-icon" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>';
+        } else if (type === 'info') {
+            iconSVG = '<svg class="toast-icon" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>';
+        } else if (type === 'error') {
+            iconSVG = '<svg class="toast-icon" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>';
+        } else if (type === 'warning') {
+            iconSVG = '<svg class="toast-icon" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>';
+        }
+        
+        toast.innerHTML = `
+            ${iconSVG}
+            <div class="toast-message">${message}</div>
+            <div class="toast-close" onclick="this.parentElement.classList.add('hide'); setTimeout(() => this.parentElement.remove(), 400);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </div>
+        `;
+        
+        toastContainer.appendChild(toast);
+        
+        // Auto remove after duration
+        setTimeout(() => {
+            if (toast.parentElement) {
+                toast.classList.add('hide');
+                setTimeout(() => toast.remove(), 400);
+            }
+        }, duration);
+    }
+
+    // Theme Toggle Function
+    function toggleTheme() {
+        const html = document.documentElement;
+        const currentTheme = html.getAttribute('data-theme');
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        
+        html.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        
+        updateThemeIcon(newTheme);
+        switchSyntaxHighlight(newTheme);
+    }
+
+    function updateThemeIcon(theme) {
+        const themeIcon = document.getElementById('themeIcon');
+        const themeLabel = document.getElementById('themeLabel');
+        
+        if (theme === 'light') {
+            themeIcon.innerHTML = '<path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"/>';
+            themeLabel.textContent = 'Light';
+        } else {
+            themeIcon.innerHTML = '<path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>';
+            themeLabel.textContent = 'Dark';
+        }
+    }
+
+    function switchSyntaxHighlight(theme) {
+        const darkTheme = document.getElementById('hljs-theme-dark');
+        const lightTheme = document.getElementById('hljs-theme-light');
+        
+        if (theme === 'light') {
+            darkTheme.disabled = true;
+            lightTheme.disabled = false;
+        } else {
+            darkTheme.disabled = false;
+            lightTheme.disabled = true;
+        }
+        
+        document.querySelectorAll('pre code').forEach(block => {
+            hljs.highlightElement(block);
+        });
+    }
+
+    // Load saved theme on page load
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+        switchSyntaxHighlight(savedTheme);
+    });
+
+    // Generate C code from simulation data
+    function generateCCode(algo, processes, result) {
+        const processDeclarations = processes.map(p => {
+            let line = `    {${p.id}, ${p.arrival}, ${p.burst}, ${p.burst}`;
+            if (algo === 'priority') line += `, ${p.priority}`;
+            if (algo === 'multilevel') line += `, "${p.queue[0]}"`;
+            line += `}`;
+            return line;
+        }).join(',\n');
+
+        let algoFunction = '';
+        if (algo === 'rr') {
+            const quantum = parseInt(document.getElementById('timeQuantum').value);
+            algoFunction = `roundRobin(processes, n, ${quantum});`;
+        } else if (algo === 'sjf') {
+            algoFunction = `sjf(processes, n);`;
+        } else if (algo === 'priority') {
+            algoFunction = `priorityScheduling(processes, n);`;
+        } else if (algo === 'multilevel') {
+            const quantum = parseInt(document.getElementById('timeQuantum').value);
+            const aging = parseInt(document.getElementById('agingThreshold').value);
+            algoFunction = `multilevelQueue(processes, n, ${quantum}, ${aging});`;
+        }
+
+        const algoName = algo === 'rr' ? 'Round Robin' : 
+                       algo === 'sjf' ? 'Shortest Job First' : 
+                       algo === 'priority' ? 'Priority Scheduling' : 
+                       'Multilevel Queue';
+
+        const structDef = algo === 'priority' ? 
+            `    int priority;` : 
+            algo === 'multilevel' ? 
+            `    char queue[20];` : '';
+
+        const code = `#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// Process structure for ${algoName} Scheduling
+typedef struct {
+int pid;           // Process ID
+int arrival;       // Arrival time
+int burst;         // Burst time
+int remaining;     // Remaining time${structDef}
+int completion;    // Completion time
+int waiting;       // Waiting time
+int turnaround;    // Turnaround time
+} Process;
+
+// ${algoName} Implementation
+${generateAlgorithmFunction(algo)}
+
+// Main execution
+int main() {
+int n = ${processes.length};  // Number of processes
+
+Process processes[${processes.length}] = {
+${processDeclarations}
+};
+
+// Execute scheduling
+${algoFunction}
+
+// Print results
+printf("=== ${algoName} Scheduling Results ===\\n");
+printf("PID\\tArrival\\tBurst\\t${algo === 'priority' ? 'Priority\\t' : ''}Completion\\tWaiting\\tTurnaround\\n");
+printf("${'-'.repeat(60)}\\n");
+
+float totalWaiting = 0, totalTurnaround = 0;
+for (int i = 0; i < n; i++) {
+    int turnaround = processes[i].completion - processes[i].arrival;
+    printf("%d\\t%d\\t%d\\t${algo === 'priority' ? '%d\\t' : ''}%d\\t\\t%d\\t%d\\n",
+           processes[i].pid,
+           processes[i].arrival,
+           processes[i].burst,
+           ${algo === 'priority' ? 'processes[i].priority,' : ''}
+           processes[i].completion,
+           processes[i].waiting,
+           turnaround);
+    totalWaiting += processes[i].waiting;
+    totalTurnaround += turnaround;
+}
+
+printf("\\n=== Performance Metrics ===\\n");
+printf("Average Waiting Time: %.2f units\\n", totalWaiting / n);
+printf("Average Turnaround Time: %.2f units\\n", totalTurnaround / n);
+printf("CPU Utilization: %.2f%%\\n", (float)${result.processes.reduce((sum, p) => sum + p.burst, 0)} / ${result.totalTime} * 100);
+printf("Total Execution Time: ${result.totalTime} units\\n");
+
+return 0;
+}
+`;
+
+        return code;
+    }
+
+    function generateAlgorithmFunction(algo) {
+        const algoImpl = {
+            rr: `void roundRobin(Process p[], int n, int quantum) {
+int time = 0, completed = 0;
+int queue[100], front = 0, rear = 0;
+
+// Add initial processes
+for (int i = 0; i < n; i++) {
+    if (p[i].arrival == 0) {
+        queue[rear++] = i;
+    }
+}
+
+while (completed < n) {
+    if (front == rear) {
+        // Find next arriving process
+        for (int i = 0; i < n; i++) {
+            if (p[i].arrival > time && p[i].remaining > 0) {
+                time = p[i].arrival;
+                break;
+            }
+        }
+        continue;
+    }
+    
+    int idx = queue[front++];
+    int exec = (p[idx].remaining < quantum) ? p[idx].remaining : quantum;
+    
+    time += exec;
+    p[idx].remaining -= exec;
+    
+    // Add newly arrived processes
+    for (int i = 0; i < n; i++) {
+        if (p[i].arrival <= time && p[i].remaining > 0) {
+            int found = 0;
+            for (int j = front; j < rear; j++) {
+                if (queue[j] == i) { found = 1; break; }
+            }
+            if (!found && i != idx) {
+                queue[rear++] = i;
+            }
+        }
+    }
+    
+    if (p[idx].remaining > 0) {
+        queue[rear++] = idx;
+    } else {
+        p[idx].completion = time;
+        p[idx].waiting = p[idx].completion - p[idx].burst - p[idx].arrival;
+        completed++;
+    }
+}
+}`,
+            sjf: `void sjf(Process p[], int n) {
+int time = 0, completed = 0;
+
+while (completed < n) {
+    int shortest = -1, minBurst = INT_MAX;
+    
+    for (int i = 0; i < n; i++) {
+        if (p[i].arrival <= time && p[i].remaining > 0 && 
+            p[i].remaining < minBurst) {
+            shortest = i;
+            minBurst = p[i].remaining;
+        }
+    }
+    
+    if (shortest == -1) {
+        time++;
+        continue;
+    }
+    
+    time += p[shortest].remaining;
+    p[shortest].remaining = 0;
+    p[shortest].completion = time;
+    p[shortest].waiting = p[shortest].completion - p[shortest].burst - p[shortest].arrival;
+    completed++;
+}
+}`,
+            priority: `void priorityScheduling(Process p[], int n) {
+int time = 0, completed = 0;
+
+while (completed < n) {
+    int highest = -1, highestPriority = INT_MAX;
+    
+    for (int i = 0; i < n; i++) {
+        if (p[i].arrival <= time && p[i].remaining > 0 && 
+            p[i].priority < highestPriority) {
+            highest = i;
+            highestPriority = p[i].priority;
+        }
+    }
+    
+    if (highest == -1) {
+        time++;
+        continue;
+    }
+    
+    time += p[highest].remaining;
+    p[highest].remaining = 0;
+    p[highest].completion = time;
+    p[highest].waiting = p[highest].completion - p[highest].burst - p[highest].arrival;
+    completed++;
+}
+}`,
+            multilevel: `void multilevelQueue(Process p[], int n, int quantum, int aging) {
+int time = 0, completed = 0;
+int fgQueue[100], bgQueue[100];
+int fgFront = 0, fgRear = 0, bgFront = 0, bgRear = 0;
+
+for (int i = 0; i < n; i++) {
+    if (p[i].arrival == 0) {
+        if (p[i].queue[0] == 'f') {
+            fgQueue[fgRear++] = i;
+        } else {
+            bgQueue[bgRear++] = i;
+        }
+    }
+}
+
+while (completed < n) {
+    if (fgFront < fgRear) {
+        int idx = fgQueue[fgFront++];
+        int exec = (p[idx].remaining < quantum) ? p[idx].remaining : quantum;
+        time += exec;
+        p[idx].remaining -= exec;
+        
+        if (p[idx].remaining > 0) {
+            fgQueue[fgRear++] = idx;
+        } else {
+            p[idx].completion = time;
+            p[idx].waiting = p[idx].completion - p[idx].burst - p[idx].arrival;
+            completed++;
+        }
+    } else if (bgFront < bgRear) {
+        int idx = bgQueue[bgFront++];
+        time += p[idx].remaining;
+        p[idx].remaining = 0;
+        p[idx].completion = time;
+        p[idx].waiting = p[idx].completion - p[idx].burst - p[idx].arrival;
+        completed++;
+    } else {
+        time++;
+    }
+}
+}`
+        };
+        return algoImpl[algo] || '';
+    }
+
+    // Copy code to clipboard - FIXED VERSION
+    function copyCode() {
+        const codeElement = document.getElementById('generatedCode');
+        const text = codeElement.textContent;
+        const btn = document.getElementById('copyCodeBtn');
+        const btnText = document.getElementById('copyBtnText');
+        
+        // Use the modern Clipboard API with fallback
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => {
+                // Success!
+                btn.classList.add('copied');
+                btnText.textContent = '✓ Copied!';
+                showToast('✓ Code copied to clipboard!', 'success', 3000);
+                
+                // Reset after delay
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btnText.textContent = 'Copy Code';
+                }, 2000);
+            }).catch(() => {
+                // Fallback if clipboard API fails
+                fallbackCopyCode(text);
+            });
+        } else {
+            // Fallback for older browsers
+            fallbackCopyCode(text);
+        }
+    }
+
+    // Fallback copy method for older browsers
+    function fallbackCopyCode(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        
+        try {
+            document.execCommand('copy');
+            const btn = document.getElementById('copyCodeBtn');
+            const btnText = document.getElementById('copyBtnText');
+            
+            btn.classList.add('copied');
+            btnText.textContent = '✓ Copied!';
+            showToast('✓ Code copied to clipboard!', 'success', 3000);
+            
+            setTimeout(() => {
+                btn.classList.remove('copied');
+                btnText.textContent = 'Copy Code';
+            }, 2000);
+        } catch (err) {
+            showToast('✗ Failed to copy code', 'error', 3000);
+        } finally {
+            document.body.removeChild(textarea);
+        }
+    }
+
+    // Download code as file
+    function downloadCode() {
+        const codeElement = document.getElementById('generatedCode');
+        const text = codeElement.textContent;
+        const algoName = currentAlgorithm === 'rr' ? 'RoundRobin' : 
+                       currentAlgorithm === 'sjf' ? 'SJF' : 
+                       currentAlgorithm === 'priority' ? 'Priority' : 
+                       'MultilevelQueue';
+        
+        const element = document.createElement('a');
+        element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(text));
+        element.setAttribute('download', `cpu_scheduler_${algoName}.c`);
+        element.style.display = 'none';
+        document.body.appendChild(element);
+        element.click();
+        document.body.removeChild(element);
+        
+        showToast(`📥 Downloaded cpu_scheduler_${algoName}.c`, 'success', 3000);
+    }
+
+    function selectAlgorithm(algo) {
+        currentAlgorithm = algo;
+        ['rr', 'sjf', 'priority', 'multilevel'].forEach(a => {
+            const btn = document.getElementById(`btn-${a}`);
+            if (a === algo) {
+                btn.className = 'btn-modern bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-2xl transition transform hover:scale-105';
+            } else {
+                btn.className = 'btn-modern bg-gray-700 text-white px-6 py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-2xl transition border-2 border-gray-600 hover:border-blue-400 transform hover:scale-105';
+            }
+        });
+
+        document.getElementById('timeQuantumInput').style.display = algo === 'rr' || algo === 'multilevel' ? 'block' : 'none';
+        document.getElementById('agingThresholdInput').style.display = algo === 'multilevel' ? 'block' : 'none';
+        
+        generateInputFields();
+    }
+
+    function generateInputFields() {
+        const num = parseInt(document.getElementById('numProcesses').value);
+        const container = document.getElementById('processInputs');
+        container.innerHTML = '';
+
+        for (let i = 0; i < num; i++) {
+            const card = document.createElement('div');
+            card.className = 'process-input-card bg-gradient-to-br from-gray-800 to-gray-900 p-5 rounded-2xl border-2 shadow-lg';
+            card.innerHTML = `
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-lg" style="color: ${colors[i % colors.length]}">Process P${i + 1}</h3>
+                    <div class="w-4 h-4 rounded-full" style="background: ${colors[i % colors.length]}"></div>
+                </div>
+                <div class="space-y-3">
+                    <div>
+                        <label class="text-xs text-gray-300 font-semibold uppercase tracking-wide">Arrival Time</label>
+                        <input type="number" id="arrival-${i}" value="${i}" min="0" class="w-full px-3 py-2 border-2 rounded-lg focus:outline-none transition mt-1">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-300 font-semibold uppercase tracking-wide">Burst Time</label>
+                        <input type="number" id="burst-${i}" value="${Math.floor(Math.random() * 8) + 2}" min="1" class="w-full px-3 py-2 border-2 rounded-lg focus:outline-none transition mt-1">
+                    </div>
+                    ${currentAlgorithm === 'priority' ? `
+                    <div>
+                        <label class="text-xs text-gray-300 font-semibold uppercase tracking-wide">Priority (lower = higher)</label>
+                        <input type="number" id="priority-${i}" value="${i + 1}" min="1" class="w-full px-3 py-2 border-2 rounded-lg focus:outline-none transition mt-1">
+                    </div>` : ''}
+                    ${currentAlgorithm === 'multilevel' ? `
+                    <div>
+                        <label class="text-xs text-gray-300 font-semibold uppercase tracking-wide">Queue Type</label>
+                        <select id="queue-${i}" class="w-full px-3 py-2 border-2 rounded-lg focus:outline-none transition mt-1">
+                            <option value="foreground">Foreground (RR)</option>
+                            <option value="background">Background (FCFS)</option>
+                        </select>
+                    </div>` : ''}
+                </div>
+            `;
+            container.appendChild(card);
+        }
+    }
+
+    function simulate() {
+        const num = parseInt(document.getElementById('numProcesses').value);
+        const processes = [];
+
+        for (let i = 0; i < num; i++) {
+            const process = {
+                id: i + 1,
+                name: `P${i + 1}`,
+                arrival: parseInt(document.getElementById(`arrival-${i}`).value),
+                burst: parseInt(document.getElementById(`burst-${i}`).value),
+                remaining: parseInt(document.getElementById(`burst-${i}`).value),
+                color: colors[i % colors.length]
+            };
+
+            if (currentAlgorithm === 'priority') {
+                process.priority = parseInt(document.getElementById(`priority-${i}`).value);
+            }
+            if (currentAlgorithm === 'multilevel') {
+                process.queue = document.getElementById(`queue-${i}`).value;
+            }
+            processes.push(process);
+        }
+
+        let result;
+        if (currentAlgorithm === 'rr') {
+            const quantum = parseInt(document.getElementById('timeQuantum').value);
+            result = roundRobin(processes, quantum);
+        } else if (currentAlgorithm === 'sjf') {
+            result = sjf(processes);
+        } else if (currentAlgorithm === 'priority') {
+            result = priorityScheduling(processes);
+        } else if (currentAlgorithm === 'multilevel') {
+            const quantum = parseInt(document.getElementById('timeQuantum').value);
+            const agingThreshold = parseInt(document.getElementById('agingThreshold').value);
+            result = multilevelQueue(processes, quantum, agingThreshold);
+        }
+
+        lastSimulationResult = result;
+        lastSimulationProcesses = processes;
+
+        const generatedCode = generateCCode(currentAlgorithm, processes, result);
+        document.getElementById('generatedCode').textContent = generatedCode;
+        
+        hljs.highlightElement(document.getElementById('generatedCode'));
+
+        displayResults(result);
+        
+        showToast('⚡ Simulation completed successfully!', 'success', 3000);
+    }
+
+    function roundRobin(processes, quantum) {
+        const gantt = [];
+        const queue = [];
+        let time = 0;
+        const completed = [];
+        const processMap = {};
+
+        processes.forEach(p => {
+            processMap[p.id] = {...p, waiting: 0, turnaround: 0, completion: 0};
+        });
+
+        processes.sort((a, b) => a.arrival - b.arrival);
+
+        let i = 0;
+        while (completed.length < processes.length || queue.length > 0) {
+            while (i < processes.length && processes[i].arrival <= time) {
+                queue.push({...processes[i]});
+                i++;
+            }
+
+            if (queue.length === 0) {
+                time = processes[i]?.arrival || time + 1;
+                continue;
+            }
+
+            const current = queue.shift();
+            const execTime = Math.min(quantum, current.remaining);
+            
+            gantt.push({
+                process: current.name,
+                start: time,
+                end: time + execTime,
+                color: current.color
+            });
+
+            time += execTime;
+            current.remaining -= execTime;
+
+            while (i < processes.length && processes[i].arrival <= time) {
+                queue.push({...processes[i]});
+                i++;
+            }
+
+            if (current.remaining > 0) {
+                queue.push(current);
+            } else {
+                processMap[current.id].completion = time;
+                processMap[current.id].turnaround = time - current.arrival;
+                processMap[current.id].waiting = processMap[current.id].turnaround - current.burst;
+                completed.push(processMap[current.id]);
+            }
+        }
+
+        return {gantt, processes: completed, totalTime: time};
+    }
+
+    function sjf(processes) {
+        const gantt = [];
+        let time = 0;
+        const completed = [];
+        const remaining = processes.map(p => ({...p}));
+
+        while (completed.length < processes.length) {
+            const available = remaining.filter(p => p.arrival <= time && p.remaining > 0);
+            
+            if (available.length === 0) {
+                time++;
+                continue;
+            }
+
+            available.sort((a, b) => a.remaining - b.remaining);
+            const current = available[0];
+
+            gantt.push({
+                process: current.name,
+                start: time,
+                end: time + current.remaining,
+                color: current.color
+            });
+
+            time += current.remaining;
+            current.remaining = 0;
+            current.completion = time;
+            current.turnaround = time - current.arrival;
+            current.waiting = current.turnaround - current.burst;
+            completed.push(current);
+        }
+
+        return {gantt, processes: completed, totalTime: time};
+    }
+
+    function priorityScheduling(processes) {
+        const gantt = [];
+        let time = 0;
+        const completed = [];
+        const remaining = processes.map(p => ({...p}));
+
+        while (completed.length < processes.length) {
+            const available = remaining.filter(p => p.arrival <= time && p.remaining > 0);
+            
+            if (available.length === 0) {
+                time++;
+                continue;
+            }
+
+            available.sort((a, b) => a.priority - b.priority);
+            const current = available[0];
+
+            gantt.push({
+                process: current.name,
+                start: time,
+                end: time + current.remaining,
+                color: current.color
+            });
+
+            time += current.remaining;
+            current.remaining = 0;
+            current.completion = time;
+            current.turnaround = time - current.arrival;
+            current.waiting = current.turnaround - current.burst;
+            completed.push(current);
+        }
+
+        return {gantt, processes: completed, totalTime: time};
+    }
+
+    function multilevelQueue(processes, quantum, agingThreshold) {
+        const gantt = [];
+        const foregroundQueue = [];
+        const backgroundQueue = [];
+        let time = 0;
+        const completed = [];
+        const processMap = {};
+        const starvationEvents = [];
+
+        processes.forEach(p => {
+            processMap[p.id] = {...p, waiting: 0, turnaround: 0, completion: 0, lastExecuted: 0};
+        });
+
+        processes.sort((a, b) => a.arrival - b.arrival);
+        let i = 0;
+
+        while (completed.length < processes.length || foregroundQueue.length > 0 || backgroundQueue.length > 0) {
+            while (i < processes.length && processes[i].arrival <= time) {
+                const p = {...processes[i], lastExecuted: time};
+                if (p.queue === 'foreground') {
+                    foregroundQueue.push(p);
                 } else {
-                    btn.className = 'btn-modern bg-white text-gray-700 px-6 py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-2xl transition border-2 border-gray-200 hover:border-blue-300 transform hover:scale-105';
+                    backgroundQueue.push(p);
+                }
+                i++;
+            }
+
+            const toPromote = [];
+            backgroundQueue.forEach((p, idx) => {
+                const waitingTime = time - p.lastExecuted;
+                if (waitingTime >= agingThreshold && p.queue === 'background') {
+                    starvationEvents.push(`${p.name} promoted from background to foreground at time ${time} (waited ${waitingTime} units)`);
+                    p.queue = 'foreground';
+                    toPromote.push({process: p, index: idx});
                 }
             });
 
-            document.getElementById('timeQuantumInput').style.display = algo === 'rr' || algo === 'multilevel' ? 'block' : 'none';
-            document.getElementById('agingThresholdInput').style.display = algo === 'multilevel' ? 'block' : 'none';
-            generateInputFields();
-        }
-
-        function generateInputFields() {
-            const num = parseInt(document.getElementById('numProcesses').value);
-            const container = document.getElementById('processInputs');
-            container.innerHTML = '';
-
-            for (let i = 0; i < num; i++) {
-                const card = document.createElement('div');
-                card.className = 'process-input-card bg-gradient-to-br from-gray-50 to-gray-100 p-5 rounded-2xl border-2 border-gray-200 shadow-lg';
-                card.innerHTML = `
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="font-bold text-lg" style="color: ${colors[i % colors.length]}">Process P${i + 1}</h3>
-                        <div class="w-4 h-4 rounded-full" style="background: ${colors[i % colors.length]}"></div>
-                    </div>
-                    <div class="space-y-3">
-                        <div>
-                            <label class="text-xs text-gray-600 font-semibold uppercase tracking-wide">Arrival Time</label>
-                            <input type="number" id="arrival-${i}" value="${i}" min="0" class="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none transition mt-1">
-                        </div>
-                        <div>
-                            <label class="text-xs text-gray-600 font-semibold uppercase tracking-wide">Burst Time</label>
-                            <input type="number" id="burst-${i}" value="${Math.floor(Math.random() * 8) + 2}" min="1" class="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none transition mt-1">
-                        </div>
-                        ${currentAlgorithm === 'priority' ? `
-                        <div>
-                            <label class="text-xs text-gray-600 font-semibold uppercase tracking-wide">Priority (lower = higher)</label>
-                            <input type="number" id="priority-${i}" value="${i + 1}" min="1" class="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none transition mt-1">
-                        </div>` : ''}
-                        ${currentAlgorithm === 'multilevel' ? `
-                        <div>
-                            <label class="text-xs text-gray-600 font-semibold uppercase tracking-wide">Queue Type</label>
-                            <select id="queue-${i}" class="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none transition mt-1">
-                                <option value="foreground">Foreground (RR)</option>
-                                <option value="background">Background (FCFS)</option>
-                            </select>
-                        </div>` : ''}
-                    </div>
-                `;
-                container.appendChild(card);
-            }
-        }
-
-        function simulate() {
-            const num = parseInt(document.getElementById('numProcesses').value);
-            const processes = [];
-
-            for (let i = 0; i < num; i++) {
-                const process = {
-                    id: i + 1,
-                    name: `P${i + 1}`,
-                    arrival: parseInt(document.getElementById(`arrival-${i}`).value),
-                    burst: parseInt(document.getElementById(`burst-${i}`).value),
-                    remaining: parseInt(document.getElementById(`burst-${i}`).value),
-                    color: colors[i % colors.length]
-                };
-
-                if (currentAlgorithm === 'priority') {
-                    process.priority = parseInt(document.getElementById(`priority-${i}`).value);
-                }
-                if (currentAlgorithm === 'multilevel') {
-                    process.queue = document.getElementById(`queue-${i}`).value;
-                }
-                processes.push(process);
-            }
-
-            let result;
-            if (currentAlgorithm === 'rr') {
-                const quantum = parseInt(document.getElementById('timeQuantum').value);
-                result = roundRobin(processes, quantum);
-            } else if (currentAlgorithm === 'sjf') {
-                result = sjf(processes);
-            } else if (currentAlgorithm === 'priority') {
-                result = priorityScheduling(processes);
-            } else if (currentAlgorithm === 'multilevel') {
-                const quantum = parseInt(document.getElementById('timeQuantum').value);
-                const agingThreshold = parseInt(document.getElementById('agingThreshold').value);
-                result = multilevelQueue(processes, quantum, agingThreshold);
-            }
-
-            displayResults(result);
-        }
-
-        function roundRobin(processes, quantum) {
-            const gantt = [];
-            const queue = [];
-            let time = 0;
-            const completed = [];
-            const processMap = {};
-
-            processes.forEach(p => {
-                processMap[p.id] = {...p, waiting: 0, turnaround: 0, completion: 0};
+            toPromote.reverse().forEach(item => {
+                backgroundQueue.splice(item.index, 1);
+                foregroundQueue.push(item.process);
             });
 
-            processes.sort((a, b) => a.arrival - b.arrival);
+            if (foregroundQueue.length === 0 && backgroundQueue.length === 0) {
+                time = processes[i]?.arrival || time + 1;
+                continue;
+            }
 
-            let i = 0;
-            while (completed.length < processes.length || queue.length > 0) {
-                while (i < processes.length && processes[i].arrival <= time) {
-                    queue.push({...processes[i]});
-                    i++;
-                }
+            let current;
 
-                if (queue.length === 0) {
-                    time = processes[i]?.arrival || time + 1;
-                    continue;
-                }
-
-                const current = queue.shift();
+            if (foregroundQueue.length > 0) {
+                current = foregroundQueue.shift();
                 const execTime = Math.min(quantum, current.remaining);
                 
                 gantt.push({
@@ -515,112 +1755,8 @@
 
                 time += execTime;
                 current.remaining -= execTime;
+                current.lastExecuted = time;
 
-                while (i < processes.length && processes[i].arrival <= time) {
-                    queue.push({...processes[i]});
-                    i++;
-                }
-
-                if (current.remaining > 0) {
-                    queue.push(current);
-                } else {
-                    processMap[current.id].completion = time;
-                    processMap[current.id].turnaround = time - current.arrival;
-                    processMap[current.id].waiting = processMap[current.id].turnaround - current.burst;
-                    completed.push(processMap[current.id]);
-                }
-            }
-
-            return {gantt, processes: completed, totalTime: time};
-        }
-
-        function sjf(processes) {
-            const gantt = [];
-            let time = 0;
-            const completed = [];
-            const remaining = processes.map(p => ({...p}));
-
-            while (completed.length < processes.length) {
-                const available = remaining.filter(p => p.arrival <= time && p.remaining > 0);
-                
-                if (available.length === 0) {
-                    time++;
-                    continue;
-                }
-
-                available.sort((a, b) => a.remaining - b.remaining);
-                const current = available[0];
-
-                gantt.push({
-                    process: current.name,
-                    start: time,
-                    end: time + current.remaining,
-                    color: current.color
-                });
-
-                time += current.remaining;
-                current.remaining = 0;
-                current.completion = time;
-                current.turnaround = time - current.arrival;
-                current.waiting = current.turnaround - current.burst;
-                completed.push(current);
-            }
-
-            return {gantt, processes: completed, totalTime: time};
-        }
-
-        function priorityScheduling(processes) {
-            const gantt = [];
-            let time = 0;
-            const completed = [];
-            const remaining = processes.map(p => ({...p}));
-
-            while (completed.length < processes.length) {
-                const available = remaining.filter(p => p.arrival <= time && p.remaining > 0);
-                
-                if (available.length === 0) {
-                    time++;
-                    continue;
-                }
-
-                available.sort((a, b) => a.priority - b.priority);
-                const current = available[0];
-
-                gantt.push({
-                    process: current.name,
-                    start: time,
-                    end: time + current.remaining,
-                    color: current.color
-                });
-
-                time += current.remaining;
-                current.remaining = 0;
-                current.completion = time;
-                current.turnaround = time - current.arrival;
-                current.waiting = current.turnaround - current.burst;
-                completed.push(current);
-            }
-
-            return {gantt, processes: completed, totalTime: time};
-        }
-
-        function multilevelQueue(processes, quantum, agingThreshold) {
-            const gantt = [];
-            const foregroundQueue = [];
-            const backgroundQueue = [];
-            let time = 0;
-            const completed = [];
-            const processMap = {};
-            const starvationEvents = [];
-
-            processes.forEach(p => {
-                processMap[p.id] = {...p, waiting: 0, turnaround: 0, completion: 0, lastExecuted: 0};
-            });
-
-            processes.sort((a, b) => a.arrival - b.arrival);
-            let i = 0;
-
-            while (completed.length < processes.length || foregroundQueue.length > 0 || backgroundQueue.length > 0) {
                 while (i < processes.length && processes[i].arrival <= time) {
                     const p = {...processes[i], lastExecuted: time};
                     if (p.queue === 'foreground') {
@@ -631,203 +1767,150 @@
                     i++;
                 }
 
-                const toPromote = [];
-                backgroundQueue.forEach((p, idx) => {
-                    const waitingTime = time - p.lastExecuted;
-                    if (waitingTime >= agingThreshold && p.queue === 'background') {
-                        starvationEvents.push(`${p.name} promoted from background to foreground at time ${time} (waited ${waitingTime} units)`);
-                        p.queue = 'foreground';
-                        toPromote.push({process: p, index: idx});
-                    }
-                });
-
-                toPromote.reverse().forEach(item => {
-                    backgroundQueue.splice(item.index, 1);
-                    foregroundQueue.push(item.process);
-                });
-
-                if (foregroundQueue.length === 0 && backgroundQueue.length === 0) {
-                    time = processes[i]?.arrival || time + 1;
-                    continue;
-                }
-
-                let current;
-
-                if (foregroundQueue.length > 0) {
-                    current = foregroundQueue.shift();
-                    const execTime = Math.min(quantum, current.remaining);
-                    
-                    gantt.push({
-                        process: current.name,
-                        start: time,
-                        end: time + execTime,
-                        color: current.color
-                    });
-
-                    time += execTime;
-                    current.remaining -= execTime;
-                    current.lastExecuted = time;
-
-                    while (i < processes.length && processes[i].arrival <= time) {
-                        const p = {...processes[i], lastExecuted: time};
-                        if (p.queue === 'foreground') {
-                            foregroundQueue.push(p);
-                        } else {
-                            backgroundQueue.push(p);
-                        }
-                        i++;
-                    }
-
-                    if (current.remaining > 0) {
-                        foregroundQueue.push(current);
-                    } else {
-                        processMap[current.id].completion = time;
-                        processMap[current.id].turnaround = time - current.arrival;
-                        processMap[current.id].waiting = processMap[current.id].turnaround - current.burst;
-                        completed.push(processMap[current.id]);
-                    }
+                if (current.remaining > 0) {
+                    foregroundQueue.push(current);
                 } else {
-                    current = backgroundQueue.shift();
-                    
-                    gantt.push({
-                        process: current.name,
-                        start: time,
-                        end: time + current.remaining,
-                        color: current.color
-                    });
-
-                    time += current.remaining;
-                    current.remaining = 0;
-                    current.lastExecuted = time;
                     processMap[current.id].completion = time;
                     processMap[current.id].turnaround = time - current.arrival;
                     processMap[current.id].waiting = processMap[current.id].turnaround - current.burst;
                     completed.push(processMap[current.id]);
                 }
-            }
+            } else {
+                current = backgroundQueue.shift();
+                
+                gantt.push({
+                    process: current.name,
+                    start: time,
+                    end: time + current.remaining,
+                    color: current.color
+                });
 
-            return {gantt, processes: completed, totalTime: time, starvationEvents};
+                time += current.remaining;
+                current.remaining = 0;
+                current.lastExecuted = time;
+                processMap[current.id].completion = time;
+                processMap[current.id].turnaround = time - current.arrival;
+                processMap[current.id].waiting = processMap[current.id].turnaround - current.burst;
+                completed.push(processMap[current.id]);
+            }
         }
 
-        function displayResults(result) {
-            document.getElementById('results').classList.remove('hidden');
+        return {gantt, processes: completed, totalTime: time, starvationEvents};
+    }
 
-            // Gantt Chart - Horizontal with timeline
-            const ganttDiv = document.getElementById('ganttChart');
-            const maxTime = result.totalTime;
-            const pixelsPerUnit = Math.min(50, 800 / maxTime);
+    function displayResults(result) {
+        document.getElementById('results').classList.remove('hidden');
+
+        const ganttDiv = document.getElementById('ganttChart');
+        const maxTime = result.totalTime;
+        const pixelsPerUnit = Math.min(50, 800 / maxTime);
+        
+        let ganttHTML = '<div class="gantt-container">';
+        
+        const processesList = [...new Set(result.gantt.map(s => s.process))];
+        
+        processesList.forEach(processName => {
+            const segments = result.gantt.filter(s => s.process === processName);
+            const processColor = segments[0].color;
             
-            let ganttHTML = '<div class="gantt-container">';
+            ganttHTML += `
+                <div class="gantt-row">
+                    <div class="w-16 font-bold text-sm flex items-center" style="color: ${processColor}">
+                        ${processName}
+                    </div>
+                    <div class="gantt-timeline" style="width: ${maxTime * pixelsPerUnit}px;">
+            `;
             
-            // Group segments by process
-            const processesList = [...new Set(result.gantt.map(s => s.process))];
-            
-            processesList.forEach(processName => {
-                const segments = result.gantt.filter(s => s.process === processName);
-                const processColor = segments[0].color;
+            segments.forEach(segment => {
+                const left = segment.start * pixelsPerUnit;
+                const width = (segment.end - segment.start) * pixelsPerUnit;
                 
                 ganttHTML += `
-                    <div class="gantt-row">
-                        <div class="w-16 font-bold text-sm flex items-center" style="color: ${processColor}">
-                            ${processName}
-                        </div>
-                        <div class="gantt-timeline" style="width: ${maxTime * pixelsPerUnit}px;">
-                `;
-                
-                segments.forEach(segment => {
-                    const left = segment.start * pixelsPerUnit;
-                    const width = (segment.end - segment.start) * pixelsPerUnit;
-                    
-                    ganttHTML += `
-                        <div class="gantt-bar absolute rounded-lg flex items-center justify-center text-white font-bold text-sm shadow-lg" 
-                             style="left: ${left}px; width: ${width}px; height: 50px; background: ${segment.color};">
-                            ${segment.start}-${segment.end}
-                        </div>
-                    `;
-                });
-                
-                ganttHTML += `
-                        </div>
+                    <div class="gantt-bar absolute rounded-lg flex items-center justify-center text-white font-bold text-sm shadow-lg" 
+                         style="left: ${left}px; width: ${width}px; height: 50px; background: ${segment.color};">
+                        ${segment.start}-${segment.end}
                     </div>
                 `;
             });
-            
-            // Time axis
-            ganttHTML += `
-                <div class="gantt-row mt-4">
-                    <div class="w-16"></div>
-                    <div class="time-axis" style="width: ${maxTime * pixelsPerUnit}px;">
-            `;
-            
-            for (let t = 0; t <= maxTime; t += Math.max(1, Math.floor(maxTime / 15))) {
-                ganttHTML += `
-                    <div class="time-marker" style="left: ${t * pixelsPerUnit}px;">
-                        ${t}
-                    </div>
-                `;
-            }
             
             ganttHTML += `
                     </div>
                 </div>
             `;
-            
-            ganttHTML += '</div>';
-            ganttDiv.innerHTML = ganttHTML;
+        });
+        
+        ganttHTML += `
+            <div class="gantt-row mt-4">
+                <div class="w-16"></div>
+                <div class="time-axis" style="width: ${maxTime * pixelsPerUnit}px;">
+        `;
+        
+        for (let t = 0; t <= maxTime; t += Math.max(1, Math.floor(maxTime / 15))) {
+            ganttHTML += `
+                <div class="time-marker" style="left: ${t * pixelsPerUnit}px;">
+                    ${t}
+                </div>
+            `;
+        }
+        
+        ganttHTML += `
+                </div>
+            </div>
+        `;
+        
+        ganttHTML += '</div>';
+        ganttDiv.innerHTML = ganttHTML;
 
-            // Metrics
-            const avgWaiting = result.processes.reduce((sum, p) => sum + p.waiting, 0) / result.processes.length;
-            const avgTurnaround = result.processes.reduce((sum, p) => sum + p.turnaround, 0) / result.processes.length;
-            const totalBurst = result.processes.reduce((sum, p) => sum + p.burst, 0);
-            const cpuUtil = ((totalBurst / result.totalTime) * 100).toFixed(2);
+        const avgWaiting = result.processes.reduce((sum, p) => sum + p.waiting, 0) / result.processes.length;
+        const avgTurnaround = result.processes.reduce((sum, p) => sum + p.turnaround, 0) / result.processes.length;
+        const totalBurst = result.processes.reduce((sum, p) => sum + p.burst, 0);
+        const cpuUtil = ((totalBurst / result.totalTime) * 100).toFixed(2);
 
-            document.getElementById('avgWaitingTime').textContent = avgWaiting.toFixed(2);
-            document.getElementById('avgTurnaroundTime').textContent = avgTurnaround.toFixed(2);
-            document.getElementById('cpuUtilization').textContent = cpuUtil + '%';
-            document.getElementById('totalTime').textContent = result.totalTime;
+        document.getElementById('avgWaitingTime').textContent = avgWaiting.toFixed(2);
+        document.getElementById('avgTurnaroundTime').textContent = avgTurnaround.toFixed(2);
+        document.getElementById('cpuUtilization').textContent = cpuUtil + '%';
+        document.getElementById('totalTime').textContent = result.totalTime;
 
-            // Process Table
-            const tbody = document.getElementById('processTable');
-            tbody.innerHTML = '';
-            
-            document.getElementById('priorityHeader').classList.toggle('hidden', currentAlgorithm !== 'priority');
-            document.getElementById('queueHeader').classList.toggle('hidden', currentAlgorithm !== 'multilevel');
+        const tbody = document.getElementById('processTable');
+        tbody.innerHTML = '';
+        
+        document.getElementById('priorityHeader').classList.toggle('hidden', currentAlgorithm !== 'priority');
+        document.getElementById('queueHeader').classList.toggle('hidden', currentAlgorithm !== 'multilevel');
 
-            result.processes.forEach((p, idx) => {
-                const row = document.createElement('tr');
-                row.className = 'border-b border-gray-200 hover:bg-gray-50 transition';
-                row.style.animation = `slideUp 0.3s ease-out ${idx * 0.05}s backwards`;
-                row.innerHTML = `
-                    <td class="px-6 py-4 font-bold text-lg" style="color: ${p.color}">${p.name}</td>
-                    <td class="px-6 py-4 text-gray-700">${p.arrival}</td>
-                    <td class="px-6 py-4 text-gray-700">${p.burst}</td>
-                    ${currentAlgorithm === 'priority' ? `<td class="px-6 py-4 text-gray-700">${p.priority}</td>` : ''}
-                    ${currentAlgorithm === 'multilevel' ? `<td class="px-6 py-4 capitalize text-gray-700">${p.queue}</td>` : ''}
-                    <td class="px-6 py-4 text-gray-700 font-semibold">${p.completion}</td>
-                    <td class="px-6 py-4 text-blue-600 font-semibold">${p.waiting}</td>
-                    <td class="px-6 py-4 text-green-600 font-semibold">${p.turnaround}</td>
-                `;
-                tbody.appendChild(row);
+        result.processes.forEach((p, idx) => {
+            const row = document.createElement('tr');
+            row.className = 'table-row-hover border-b transition';
+            row.style.animation = `slideUp 0.3s ease-out ${idx * 0.05}s backwards`;
+            row.innerHTML = `
+                <td class="px-6 py-4 font-bold text-lg" style="color: ${p.color}">${p.name}</td>
+                <td class="px-6 py-4">${p.arrival}</td>
+                <td class="px-6 py-4">${p.burst}</td>
+                ${currentAlgorithm === 'priority' ? `<td class="px-6 py-4">${p.priority}</td>` : ''}
+                ${currentAlgorithm === 'multilevel' ? `<td class="px-6 py-4 capitalize">${p.queue}</td>` : ''}
+                <td class="px-6 py-4 font-semibold">${p.completion}</td>
+                <td class="px-6 py-4 text-blue-400 font-semibold">${p.waiting}</td>
+                <td class="px-6 py-4 text-green-400 font-semibold">${p.turnaround}</td>
+            `;
+            tbody.appendChild(row);
+        });
+
+        if (result.starvationEvents && result.starvationEvents.length > 0) {
+            document.getElementById('starvationAlert').classList.remove('hidden');
+            const details = document.getElementById('starvationDetails');
+            details.innerHTML = '<ul class="space-y-2">';
+            result.starvationEvents.forEach(event => {
+                details.innerHTML += `<li class="flex items-start"><svg class="w-5 h-5 text-yellow-400 mr-2 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span class="text-sm">${event}</span></li>`;
             });
-
-            // Starvation Alert
-            if (result.starvationEvents && result.starvationEvents.length > 0) {
-              document.getElementById('starvationAlert').classList.remove('hidden');
-                const details = document.getElementById('starvationDetails');
-                details.innerHTML = '<ul class="space-y-2">';
-                result.starvationEvents.forEach(event => {
-                    details.innerHTML += `<li class="flex items-start"><svg class="w-5 h-5 text-yellow-600 mr-2 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span class="text-sm">${event}</span></li>`;
-                });
-                details.innerHTML += '</ul>';
-            } else {
-                document.getElementById('starvationAlert').classList.add('hidden');
-            }
-
-            document.getElementById('results').scrollIntoView({behavior: 'smooth', block: 'start'});
+            details.innerHTML += '</ul>';
+        } else {
+            document.getElementById('starvationAlert').classList.add('hidden');
         }
 
-        // Initialize
-        generateInputFields();
-    </script>
+        document.getElementById('results').scrollIntoView({behavior: 'smooth', block: 'start'});
+    }
+
+    // Initialize
+    generateInputFields();
+</script>
 </body>
 </html>
